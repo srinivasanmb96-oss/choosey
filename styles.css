@@ -26,3 +26,11 @@
 .ai-preview-status{font-size:11px;color:var(--muted);line-height:1.5;min-height:16px;margin-top:9px}
 .ai-preview-status.error{color:#ff9db8}
 @media(max-width:760px){.ai-preview{padding:16px}.ai-preview-grid{grid-template-columns:1fr}.ai-image-container{min-height:220px}}
+
+/* AI preview compatibility with the integrated app.js */
+.ai-preview-card h3 { font: 700 14px Manrope, sans-serif; margin: 0 0 10px; }
+.ai-preview-card .ai-image-placeholder { padding: 20px; text-align: center; color: #8994ae; font-size: 11px; line-height: 1.6; }
+.ai-preview-card .ai-image-placeholder span { display: block; font-size: 30px; margin-bottom: 9px; }
+.ai-preview-card .ai-preview-status { font-size: 11px; color: var(--muted); line-height: 1.5; min-height: 16px; margin-top: 9px; }
+.ai-preview-card .ai-preview-status.error { color: #ff9db8; }
+.ai-preview-card .ai-image-container img { width: 100%; min-height: 240px; max-height: 520px; object-fit: contain; }
