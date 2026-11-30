@@ -1,4 +1,4 @@
-// CHOOSEY frontend JavaScript
+// CHOSEEY — main frontend script with AI image preview
 // Keep your backend URL here. Never put your OpenAI API key in this file.
 const API_BASE = "https://choseey-backend.onrender.com";
 
@@ -34,8 +34,10 @@ $("startOverBtn").addEventListener("click",()=>{
  $("dressPhoto").value=""; $("previewWrap").classList.add("hidden");
  $("detectedCard").classList.add("hidden"); $("detectBtn").disabled=true;
  $("aiModelImage").src=""; $("aiOutfitImage").src="";
+ $("aiModelImage").classList.add("hidden"); $("aiOutfitImage").classList.add("hidden");
  $("aiModelPlaceholder").classList.remove("hidden");
  $("aiOutfitPlaceholder").classList.remove("hidden");
+ $("aiModelStatus").textContent=""; $("aiOutfitStatus").textContent="";
  renderPalette(); showScreen("studio");
 });
 
@@ -210,6 +212,7 @@ async function generateAIImage(mode){
   });
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Could not generate the image.");
+  if(!data.image_data_url)throw new Error("The server did not return an image.");
   image.src=data.image_data_url;
   image.classList.remove("hidden");
   placeholder.classList.add("hidden");
