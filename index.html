@@ -95,29 +95,34 @@
       <div class="results-top"><div><p class="eyebrow">YOUR PERSONAL COLOUR EDIT</p><h2>Your outfit, <span>sorted.</span></h2><p id="resultSummary" class="lead-small"></p></div><button id="editBtn" class="btn btn-ghost">← Edit choices</button></div>
       <div id="resultsGrid" class="results-grid"></div>
 
+
       <section id="ai-preview" class="ai-preview">
-        <div class="section-heading">
+        <div class="ai-preview-heading">
           <p class="eyebrow">AI STYLE STUDIO</p>
-          <h2>Visualize your outfit<span>.</span></h2>
-          <p>See your selected shirt and pant combination on a model.</p>
+          <h3>Visualize your outfit.</h3>
+          <p>See your selected shirt and pant combination as an AI-generated preview.</p>
         </div>
         <div class="ai-preview-grid">
-          <div class="ai-preview-card">
-            <h3>AI Model Preview</h3>
+          <article class="ai-preview-card">
+            <h4>AI Model Preview</h4>
+            <p>See an adult fashion model wearing your selected colour combination.</p>
             <div class="ai-image-container">
-              <img id="modelPreview" alt="AI model wearing your selected outfit">
-              <p id="modelStatus">Your AI model preview will appear here.</p>
+              <div id="aiModelPlaceholder" class="ai-image-placeholder"><span>✦</span>Your model preview will appear here.</div>
+              <img id="aiModelImage" class="hidden" alt="AI-generated model wearing the selected outfit">
             </div>
             <button id="generateModelBtn" class="btn btn-primary" type="button">Generate AI Model ✨</button>
-          </div>
-          <div class="ai-preview-card">
-            <h3>Complete Outfit Preview</h3>
+            <div id="aiModelStatus" class="ai-preview-status" role="status"></div>
+          </article>
+          <article class="ai-preview-card">
+            <h4>Complete Outfit Preview</h4>
+            <p>See the selected shirt and pants arranged as a fashion flat-lay.</p>
             <div class="ai-image-container">
-              <img id="outfitPreview" alt="Your selected shirt and pant combination">
-              <p id="outfitStatus">Your outfit preview will appear here.</p>
+              <div id="aiOutfitPlaceholder" class="ai-image-placeholder"><span>✦</span>Your outfit preview will appear here.</div>
+              <img id="aiOutfitImage" class="hidden" alt="AI-generated flat-lay of the selected outfit">
             </div>
             <button id="generateOutfitBtn" class="btn btn-primary" type="button">Generate Outfit ✨</button>
-          </div>
+            <div id="aiOutfitStatus" class="ai-preview-status" role="status"></div>
+          </article>
         </div>
       </section>
 
