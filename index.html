@@ -1,79 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101426">
-  <title>choseey — Find your fit</title>
-  <style>
-    :root{--bg:#0d1020;--panel:#171c32;--panel2:#202741;--text:#f7f8ff;--muted:#aab2ca;--accent:#a7f36b;--pink:#ff6fae;--cyan:#62d9f5}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#34214a 0,transparent 32%),radial-gradient(circle at 0% 40%,#153b4b 0,transparent 28%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-    .wrap{max-width:1050px;margin:auto;padding:22px 17px 55px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:35px}.brand{font-size:27px;font-weight:900;letter-spacing:-1.5px}.brand span{color:var(--accent)}.tag{font-size:12px;color:var(--muted);border:1px solid #3b4564;padding:7px 11px;border-radius:30px}
-    .hero{padding:30px 0 26px;max-width:700px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(36px,7vw,66px);line-height:1.02;letter-spacing:-2.8px;margin:13px 0}.hero h1 em{font-style:normal;color:var(--accent)}.hero p{color:var(--muted);font-size:16px;line-height:1.65;max-width:550px;margin:0}
-    .layout{display:grid;grid-template-columns:1fr 1.1fr;gap:17px;margin-top:18px}.card{background:linear-gradient(145deg,rgba(31,39,65,.96),rgba(20,25,45,.96));border:1px solid #303a5b;border-radius:23px;padding:21px;box-shadow:0 18px 50px #0003}.card h2{font-size:19px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 19px;line-height:1.5}.field{margin:17px 0}.field label{display:block;font-size:13px;font-weight:750;margin-bottom:9px}.colors{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.swatch{border:2px solid transparent;border-radius:13px;min-height:58px;cursor:pointer;position:relative;box-shadow:inset 0 0 0 1px #ffffff22;transition:.15s}.swatch small{position:absolute;left:0;right:0;bottom:5px;text-align:center;color:white;text-shadow:0 1px 4px #000;font-size:10px;font-weight:800}.swatch.active{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 0 0 3px #a7f36b30}
-    select{width:100%;padding:13px 14px;border-radius:12px;background:#10162a;border:1px solid #3a4565;color:white;font:inherit;outline:none}button{border:0;cursor:pointer;font:inherit;font-weight:850}.primary{width:100%;background:var(--accent);color:#101426;padding:14px;border-radius:13px;margin-top:8px;box-shadow:0 8px 22px #a7f36b22}.primary:active{transform:scale(.99)}
-    .result-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{font-size:11px;color:var(--accent);background:#a7f36b18;padding:7px 10px;border-radius:30px;font-weight:800}.combo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}.piece{background:#11172a;border:1px solid #303a59;border-radius:15px;padding:10px}.piece .paint{height:76px;border-radius:10px;margin-bottom:10px}.piece b{font-size:12px;display:block}.piece small{font-size:10px;color:var(--muted)}.tips{background:#11172a;border-radius:15px;padding:14px;color:var(--muted);font-size:13px;line-height:1.6}.tips strong{color:white}.empty{padding:27px 10px;text-align:center;color:var(--muted);border:1px dashed #465171;border-radius:16px;margin-top:17px}.empty .emoji{font-size:35px;margin-bottom:9px}.footer{text-align:center;color:#7f89a5;font-size:12px;margin-top:28px}.mini{color:var(--muted);font-size:11px;margin-top:13px}
-    @media(max-width:760px){.layout{grid-template-columns:1fr}.hero{padding-top:10px}.wrap{padding-top:17px}.card{padding:18px}.top{margin-bottom:22px}}
-  </style>
-</head>
-<body>
-  <main class="wrap">
-    <header class="top"><div class="brand">chos<span>eey</span>.</div><div class="tag">MEN'S STYLE COMPANION</div></header>
-    <section class="hero">
-      <div class="eyebrow">Wear it with confidence</div>
-      <h1>Good colours.<br><em>Better outfits.</em></h1>
-      <p>Pick a colour, choose your occasion, and discover easy outfit combinations made for your everyday style.</p>
-    </section>
-    <section class="layout">
-      <div class="card">
-        <h2>Build your look</h2><p class="sub">Start with the main colour you want to wear.</p>
-        <div class="field"><label>1. Choose your main dress colour</label><div class="colors" id="colors"></div></div>
-        <div class="field"><label for="occasion">2. Where are you going?</label>
-          <select id="occasion"><option value="College">College</option><option value="Casual day out">Casual day out</option><option value="Office / Interview">Office / Interview</option><option value="Party">Party</option><option value="Date">Date</option><option value="Traditional function">Traditional function</option></select>
-        </div>
-        <div class="field"><label for="pieceType">3. What are you choosing?</label>
-          <select id="pieceType"><option value="shirt">Shirt / T-shirt colour</option><option value="pants">Pant colour</option><option value="all">Complete outfit</option></select>
-        </div>
-        <button class="primary" id="matchBtn">Find my outfit ✦</button>
-        <p class="mini">Tip: These are style suggestions. Try the colours together in natural light before you decide.</p>
-      </div>
-      <div class="card">
-        <div class="result-head"><div><h2>Your style match</h2><p class="sub" style="margin:5px 0 0">A combination that works together.</p></div><span class="pill" id="occasionPill">COLLEGE</span></div>
-        <div id="result"><div class="empty"><div class="emoji">👕</div><b>Your next favourite outfit is one tap away.</b><br><span>Choose a colour and tap “Find my outfit”.</span></div></div>
-      </div>
-    </section>
-    <div class="footer">Made for your style · choseey © 2026</div>
-  </main>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101426"><title>choseey — Find your fit</title>
+<style>
+:root{--bg:#0d1020;--panel:#171c32;--text:#f7f8ff;--muted:#aab2ca;--accent:#a7f36b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#34214a 0,transparent 32%),radial-gradient(circle at 0% 40%,#153b4b 0,transparent 28%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:22px 17px 55px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.brand{font-size:27px;font-weight:900;letter-spacing:-1.5px}.brand span{color:var(--accent)}.tag{font-size:11px;color:var(--muted);border:1px solid #3b4564;padding:7px 11px;border-radius:30px}
+.hero{padding:20px 0 22px;max-width:700px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(36px,7vw,62px);line-height:1.02;letter-spacing:-2.5px;margin:12px 0}.hero h1 em{font-style:normal;color:var(--accent)}.hero p{color:var(--muted);font-size:15px;line-height:1.65;max-width:560px;margin:0}
+.layout{display:grid;grid-template-columns:1fr 1.1fr;gap:17px;margin-top:15px}.card{background:linear-gradient(145deg,rgba(31,39,65,.97),rgba(20,25,45,.97));border:1px solid #303a5b;border-radius:23px;padding:21px;box-shadow:0 18px 50px #0003}.card h2{font-size:19px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 17px;line-height:1.5}
+.upload{border:1.5px dashed #667394;border-radius:17px;padding:17px;text-align:center;background:#11172a}.upload input{display:none}.upload label{display:inline-block;background:#a7f36b;color:#101426;padding:11px 15px;border-radius:11px;font-size:13px;font-weight:850;cursor:pointer}.upload p{font-size:12px;color:var(--muted);margin:10px 0 0}.preview{display:none;width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin-top:13px;background:#090d19}
+.field{margin:17px 0}.field label.title{display:block;font-size:13px;font-weight:750;margin-bottom:9px}.colors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.swatch{border:2px solid transparent;border-radius:12px;min-height:55px;cursor:pointer;position:relative;box-shadow:inset 0 0 0 1px #ffffff22}.swatch small{position:absolute;left:0;right:0;bottom:5px;text-align:center;color:white;text-shadow:0 1px 4px #000;font-size:9px;font-weight:800}.swatch.active{border-color:var(--accent);outline:2px solid #a7f36b40}
+select{width:100%;padding:13px 14px;border-radius:12px;background:#10162a;border:1px solid #3a4565;color:white;font:inherit}.primary{width:100%;background:var(--accent);color:#101426;padding:14px;border-radius:13px;margin-top:8px;font:inherit;font-weight:850;cursor:pointer}.primary:disabled{opacity:.45;cursor:not-allowed}
+.result-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{font-size:10px;color:var(--accent);background:#a7f36b18;padding:7px 10px;border-radius:30px;font-weight:800}.combo{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}.piece{background:#11172a;border:1px solid #303a59;border-radius:14px;padding:9px}.paint{height:72px;border-radius:9px;margin-bottom:9px;border:1px solid #ffffff20}.piece b{font-size:12px;display:block}.piece small{font-size:10px;color:var(--muted)}.tips{background:#11172a;border-radius:15px;padding:14px;color:var(--muted);font-size:13px;line-height:1.6}.tips strong{color:white}.empty{padding:27px 10px;text-align:center;color:var(--muted);border:1px dashed #465171;border-radius:16px;margin-top:17px}.empty .emoji{font-size:35px;margin-bottom:9px}.detected{display:flex;align-items:center;gap:10px;background:#11172a;border-radius:12px;padding:10px;margin-top:12px;font-size:12px;color:var(--muted)}.dot{width:35px;height:35px;border-radius:9px;border:1px solid #ffffff44;flex:none}.note{color:var(--muted);font-size:11px;line-height:1.5;margin-top:12px}.footer{text-align:center;color:#7f89a5;font-size:12px;margin-top:28px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding-top:17px}.card{padding:18px}.top{margin-bottom:18px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">chose<span>ey</span>.</div><div class="tag">MEN'S STYLE COMPANION</div></header>
+<section class="hero"><div class="eyebrow">Wear it with confidence</div><h1>Good colours.<br><em>Better outfits.</em></h1><p>Upload a photo of your dress. choseey will estimate its main colour and suggest matching outfit colours.</p></section>
+<section class="layout">
+<div class="card">
+<h2>Find matching colours</h2><p class="sub">Upload a clear photo of one clothing item for the best result.</p>
+<div class="upload"><label for="photo">📷 Choose dress photo</label><input id="photo" type="file" accept="image/*"><p>JPG, PNG or WEBP · Photo stays in your browser</p><img id="preview" class="preview" alt="Your uploaded clothing photo"></div>
+<div id="detected" class="detected" hidden><span class="dot" id="detectedDot"></span><span><b id="detectedName" style="color:white">Colour detected</b><br><span id="detectedHex"></span></span></div>
+<button class="primary" id="analyzeBtn" disabled>Detect dress colour ✦</button>
+<div class="field"><label class="title" for="occasion">Occasion</label><select id="occasion"><option>College</option><option>Casual day out</option><option>Office / Interview</option><option>Party</option><option>Date</option><option>Traditional function</option></select></div>
+<div class="field"><label class="title" for="pieceType">What are you matching?</label><select id="pieceType"><option value="shirt">Shirt / T-shirt</option><option value="pants">Pants</option><option value="all">Complete outfit</option></select></div>
+<div class="field"><label class="title">Or choose a colour manually</label><div class="colors" id="colors"></div></div>
+<button class="primary" id="matchBtn">Find my outfit ✦</button>
+<p class="note">Photo colour detection is an estimate. Lighting, shadows, patterns and background can affect the result. You can correct it by choosing a colour swatch.</p>
+</div>
+<div class="card"><div class="result-head"><div><h2>Your style match</h2><p class="sub" style="margin:5px 0 0">Colours that work well together.</p></div><span class="pill" id="occasionPill">COLLEGE</span></div><div id="result"><div class="empty"><div class="emoji">👕</div><b>Your next favourite outfit is one tap away.</b><br><span>Upload a dress photo and detect its colour, or select a swatch.</span></div></div></div>
+</section><div class="footer">Made for your style · choseey © 2026</div></main>
 <script>
-const palette=[
-{name:"Black",hex:"#17191f"},{name:"White",hex:"#f1f0e9"},{name:"Navy",hex:"#243b64"},{name:"Sky blue",hex:"#75c9e8"},{name:"Olive",hex:"#687343"},
-{name:"Beige",hex:"#d6bd91"},{name:"Grey",hex:"#858b98"},{name:"Maroon",hex:"#80364b"},{name:"Brown",hex:"#80563e"},{name:"Pastel pink",hex:"#e9a9b9"},
-{name:"Lavender",hex:"#a99bd5"},{name:"Forest green",hex:"#285b48"},{name:"Red",hex:"#c9444c"},{name:"Cream",hex:"#eee0bd"},{name:"Teal",hex:"#268b89"}
-];
-let selected=palette[2];
+const palette=[{name:"Black",hex:"#17191f"},{name:"White",hex:"#f1f0e9"},{name:"Navy",hex:"#243b64"},{name:"Sky blue",hex:"#75c9e8"},{name:"Olive",hex:"#687343"},{name:"Beige",hex:"#d6bd91"},{name:"Grey",hex:"#858b98"},{name:"Maroon",hex:"#80364b"},{name:"Brown",hex:"#80563e"},{name:"Pastel pink",hex:"#e9a9b9"},{name:"Lavender",hex:"#a99bd5"},{name:"Forest green",hex:"#285b48"},{name:"Red",hex:"#c9444c"},{name:"Cream",hex:"#eee0bd"},{name:"Teal",hex:"#268b89"}];
+let selected=palette[2],uploadedUrl=null;
 const colors=document.getElementById('colors');
-palette.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(i===2?' active':'');b.style.background=c.hex;b.setAttribute('aria-label',c.name);b.innerHTML='<small>'+c.name+'</small>';b.onclick=()=>{selected=c;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active')};colors.appendChild(b)});
-const pairings={
-"Black":["White","Beige","Grey","Olive"],"White":["Navy","Black","Olive","Sky blue"],"Navy":["White","Beige","Grey","Olive"],"Sky blue":["White","Navy","Beige","Grey"],"Olive":["White","Black","Beige","Brown"],"Beige":["Navy","White","Brown","Olive"],"Grey":["Black","White","Navy","Maroon"],"Maroon":["Black","Beige","Cream","Grey"],"Brown":["Cream","Beige","Olive","White"],"Pastel pink":["White","Grey","Navy","Black"],"Lavender":["White","Grey","Navy","Black"],"Forest green":["Beige","Cream","Black","Brown"],"Red":["Black","White","Navy","Grey"],"Cream":["Brown","Olive","Navy","Maroon"],"Teal":["White","Beige","Navy","Grey"]
-};
+function chooseColour(c){selected=c;document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.name===c.name));}
+palette.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(i===2?' active':'');b.dataset.name=c.name;b.style.background=c.hex;b.setAttribute('aria-label',c.name);b.innerHTML='<small>'+c.name+'</small>';b.onclick=()=>chooseColour(c);colors.appendChild(b)});
+const pairings={"Black":["White","Beige","Grey","Olive"],"White":["Navy","Black","Olive","Sky blue"],"Navy":["White","Beige","Grey","Olive"],"Sky blue":["White","Navy","Beige","Grey"],"Olive":["White","Black","Beige","Brown"],"Beige":["Navy","White","Brown","Olive"],"Grey":["Black","White","Navy","Maroon"],"Maroon":["Black","Beige","Cream","Grey"],"Brown":["Cream","Beige","Olive","White"],"Pastel pink":["White","Grey","Navy","Black"],"Lavender":["White","Grey","Navy","Black"],"Forest green":["Beige","Cream","Black","Brown"],"Red":["Black","White","Navy","Grey"],"Cream":["Brown","Olive","Navy","Maroon"],"Teal":["White","Beige","Navy","Grey"]};
 const hex=n=>palette.find(p=>p.name===n)?.hex||'#888';
-const occasionTips={
-"College":"Keep it comfortable: clean sneakers and a simple watch complete this college-ready look.",
-"Casual day out":"Go relaxed with minimal sneakers and one simple accessory.",
-"Office / Interview":"Choose a neat fit, clean shoes and a belt that matches your footwear.",
-"Party":"Add a statement watch or clean jacket, but keep the colour balance simple.",
-"Date":"A well-fitted outfit and clean shoes make the look feel intentional.",
-"Traditional function":"Try a neat kurta or shirt with tailored trousers and simple traditional footwear."
-};
+const tips={"College":"Keep it comfortable: clean sneakers and a simple watch complete this college-ready look.","Casual day out":"Go relaxed with minimal sneakers and one simple accessory.","Office / Interview":"Choose a neat fit, clean shoes and a belt that matches your footwear.","Party":"Add a statement watch or clean jacket, but keep the colour balance simple.","Date":"A well-fitted outfit and clean shoes make the look feel intentional.","Traditional function":"Try a neat kurta or shirt with tailored trousers and simple traditional footwear."};
+const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function nearestPalette(r,g,b){let best=palette[0],dist=Infinity;for(const p of palette){const q=rgb(p.hex),d=(r-q[0])**2+(g-q[1])**2+(b-q[2])**2;if(d<dist){dist=d;best=p}}return best}
+function detectDominant(img){const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});const max=100,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;const bins=new Map();for(let i=0;i<data.length;i+=16){const a=data[i+3];if(a<150)continue;let r=data[i],g=data[i+1],b=data[i+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx>248&&mn>235)continue;const key=[r>>4,g>>4,b>>4].join(',');bins.set(key,(bins.get(key)||0)+1)}let winner=null,count=0;for(const [k,v] of bins){if(v>count){winner=k;count=v}}if(!winner)throw new Error('Could not detect a clear colour. Try a closer photo of the clothing.');const [rr,gg,bb]=winner.split(',').map(Number);return {r:rr*16+8,g:gg*16+8,b:bb*16+8}}
+const photo=document.getElementById('photo'),preview=document.getElementById('preview'),analyze=document.getElementById('analyzeBtn');
+photo.addEventListener('change',()=>{const file=photo.files&&photo.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');return}if(uploadedUrl)URL.revokeObjectURL(uploadedUrl);uploadedUrl=URL.createObjectURL(file);preview.src=uploadedUrl;preview.style.display='block';document.getElementById('detected').hidden=true;analyze.disabled=false;});
+analyze.addEventListener('click',()=>{if(!preview.complete||!preview.naturalWidth){alert('Please wait for the photo to load.');return}try{const c=detectDominant(preview);const hexValue='#'+[c.r,c.g,c.b].map(v=>v.toString(16).padStart(2,'0')).join('');const nearest=nearestPalette(c.r,c.g,c.b);selected={name:nearest.name,hex:hexValue};document.getElementById('detected').hidden=false;document.getElementById('detectedDot').style.background=hexValue;document.getElementById('detectedName').textContent='Detected: '+nearest.name;document.getElementById('detectedHex').textContent=hexValue.toUpperCase()+' · closest style palette: '+nearest.name;chooseColour(nearest);generate();}catch(e){alert(e.message)}});
 function makePiece(title,name){return `<div class="piece"><div class="paint" style="background:${hex(name)}"></div><b>${title}</b><small>${name}</small></div>`}
-function generate(){
- const occasion=document.getElementById('occasion').value,type=document.getElementById('pieceType').value;
- const matches=pairings[selected.name];let bottom=matches[0],top=selected.name,shoes=matches[1];
- let items=type==='shirt'?[makePiece('Your shirt / tee',top),makePiece('Matching pants',bottom),makePiece('Shoes', 'White')]:type==='pants'?[makePiece('Your pants',top),makePiece('Matching shirt',bottom),makePiece('Shoes','Brown')]:[makePiece('Top / shirt',top),makePiece('Pants',bottom),makePiece('Accent colour',matches[2])];
- document.getElementById('occasionPill').textContent=occasion.toUpperCase();
- document.getElementById('result').innerHTML=`<div class="combo">${items.join('')}</div><div class="tips"><strong>Style tip for ${occasion.toLowerCase()}:</strong><br>${occasionTips[occasion]}<br><br><strong>Extra colour idea:</strong> Add a small ${matches[3].toLowerCase()} detail through a watch strap, cap or accessory.</div>`;
-}
+function generate(){const occasion=document.getElementById('occasion').value,type=document.getElementById('pieceType').value,m=pairings[selected.name]||pairings.Navy;let items=type==='shirt'?[makePiece('Your shirt / tee',selected.name),makePiece('Matching pants',m[0]),makePiece('Shoes','White')]:type==='pants'?[makePiece('Your pants',selected.name),makePiece('Matching shirt',m[0]),makePiece('Shoes','Brown')]:[makePiece('Main clothing',selected.name),makePiece('Matching piece',m[0]),makePiece('Accent colour',m[2])];document.getElementById('occasionPill').textContent=occasion.toUpperCase();document.getElementById('result').innerHTML=`<div class="combo">${items.join('')}</div><div class="tips"><strong>Style tip for ${occasion.toLowerCase()}:</strong><br>${tips[occasion]}<br><br><strong>Extra colour idea:</strong> Add a small ${m[3].toLowerCase()} detail through a watch strap, cap or accessory.</div>`}
 document.getElementById('matchBtn').addEventListener('click',generate);
-</script>
-</body>
-</html>
+</script></body></html>
