@@ -1,4 +1,4 @@
-const API_BASE = "https://YOUR-BACKEND-URL"; // Replace after deploying the FastAPI backend. Example: https://choseey-api.onrender.com
+const API_BASE = "https://choseey-backend.onrender.com";// Replace after deploying the FastAPI backend. Example: https://choseey-api.onrender.com
 const palette=[
  {name:"Black",hex:"#17191F"},{name:"White",hex:"#F1F0E9"},{name:"Navy",hex:"#243B64"},{name:"Sky blue",hex:"#75C9E8"},{name:"Olive",hex:"#687343"},
  {name:"Beige",hex:"#D6BD91"},{name:"Grey",hex:"#858B98"},{name:"Maroon",hex:"#80364B"},{name:"Brown",hex:"#80563E"},{name:"Pastel pink",hex:"#E9A9B9"},
