@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="./styles.css?v=2">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
   <header class="site-header">
     <a class="logo" href="#" aria-label="choseey home">chose<span>ey</span><i>.</i></a>
     <span class="header-tag">MEN'S STYLE STUDIO</span>
@@ -69,7 +71,6 @@
             <button class="skin-option" data-skin="Dusky"><span style="--skin:#A96F4D"></span><b>Dusky</b></button>
             <button class="skin-option" data-skin="Deep"><span style="--skin:#70452F"></span><b>Deep</b></button>
           </div>
-
           <div class="panel-title compact-title"><span class="number">03</span><div><h3>Choose what you want to match</h3><p>Pick one garment colour or create a complete outfit.</p></div></div>
           <div class="choice-tabs" role="group" aria-label="Matching mode">
             <button class="choice-tab active" data-mode="shirt">I have a shirt</button>
@@ -93,9 +94,37 @@
     <section id="results" class="screen results-screen hidden">
       <div class="results-top"><div><p class="eyebrow">YOUR PERSONAL COLOUR EDIT</p><h2>Your outfit, <span>sorted.</span></h2><p id="resultSummary" class="lead-small"></p></div><button id="editBtn" class="btn btn-ghost">← Edit choices</button></div>
       <div id="resultsGrid" class="results-grid"></div>
+
+      <section id="ai-preview" class="ai-preview">
+        <div class="section-heading">
+          <p class="eyebrow">AI STYLE STUDIO</p>
+          <h2>Visualize your outfit<span>.</span></h2>
+          <p>See your selected shirt and pant combination on a model.</p>
+        </div>
+        <div class="ai-preview-grid">
+          <div class="ai-preview-card">
+            <h3>AI Model Preview</h3>
+            <div class="ai-image-container">
+              <img id="modelPreview" alt="AI model wearing your selected outfit">
+              <p id="modelStatus">Your AI model preview will appear here.</p>
+            </div>
+            <button id="generateModelBtn" class="btn btn-primary" type="button">Generate AI Model ✨</button>
+          </div>
+          <div class="ai-preview-card">
+            <h3>Complete Outfit Preview</h3>
+            <div class="ai-image-container">
+              <img id="outfitPreview" alt="Your selected shirt and pant combination">
+              <p id="outfitStatus">Your outfit preview will appear here.</p>
+            </div>
+            <button id="generateOutfitBtn" class="btn btn-primary" type="button">Generate Outfit ✨</button>
+          </div>
+        </div>
+      </section>
+
       <div class="result-foot"><p>Colour suggestions are style guidance. Lighting, fabric texture and personal preference can change how colours look in real life.</p><button id="startOverBtn" class="text-button">Start a new look ↗</button></div>
     </section>
   </main>
+
   <footer>choseey <span>·</span> Find your colours. Build your confidence.</footer>
   <script src="app.js"></script>
 </body>
