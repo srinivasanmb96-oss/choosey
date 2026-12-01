@@ -1,7 +1,11 @@
 
-// CHOSEEY — Complete Frontend JavaScript
-// Original features preserved + safe initialization
-// Never put your OpenAI API key in this file.
+/* ==========================================
+   CHOSEEY — COMPLETE FRONTEND APP
+   Photo Detection + Colour Matching
+   AI Model Preview + AI Outfit Preview
+   ========================================== */
+
+// Never put your API key in this file.
 
 function initChoosey() {
 "use strict";
@@ -63,15 +67,9 @@ const state = {
 
 const $ = id => document.getElementById(id);
 
-function required(id) {
-  const el = $(id);
-  if (!el) console.error("CHOSEEY: Missing HTML element:",id);
-  return el;
-}
-
 function setStatus(message,type="") {
   const el=$("detectStatus");
-  if (!el) return;
+  if(!el)return;
   el.textContent=message;
   el.className="status"+(type?" "+type:"");
   el.classList.remove("hidden");
@@ -84,7 +82,7 @@ function showScreen(id) {
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-// SCREEN NAVIGATION
+// NAVIGATION
 
 $("startBtn")?.addEventListener("click",()=>showScreen("studio"));
 $("editBtn")?.addEventListener("click",()=>showScreen("studio"));
@@ -97,14 +95,14 @@ $("startOverBtn")?.addEventListener("click",()=>{
   state.selected=palette[2];
   state.selectedPant=palette[5];
 
-  if(state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+  if(state.photoUrl)URL.revokeObjectURL(state.photoUrl);
   state.photoUrl=null;
 
-  if($("dressPhoto")) $("dressPhoto").value="";
+  if($("dressPhoto"))$("dressPhoto").value="";
   $("previewWrap")?.classList.add("hidden");
   $("detectedCard")?.classList.add("hidden");
 
-  if($("detectBtn")) $("detectBtn").disabled=true;
+  if($("detectBtn"))$("detectBtn").disabled=true;
 
   ["aiModelImage","aiOutfitImage"].forEach(id=>{
     if($(id)){
@@ -118,7 +116,7 @@ $("startOverBtn")?.addEventListener("click",()=>{
   });
 
   ["aiModelStatus","aiOutfitStatus"].forEach(id=>{
-    if($(id)) $(id).textContent="";
+    if($(id))$(id).textContent="";
   });
 
   renderPalette();
@@ -129,7 +127,7 @@ $("startOverBtn")?.addEventListener("click",()=>{
 
 $("dressPhoto")?.addEventListener("change",e=>{
   const file=e.target.files?.[0];
-  if(!file) return;
+  if(!file)return;
 
   if(!file.type.startsWith("image/")){
     setStatus("Please choose an image file.","error");
@@ -138,7 +136,7 @@ $("dressPhoto")?.addEventListener("change",e=>{
   }
 
   if(file.size>8*1024*1024){
-    setStatus("This photo is over 8 MB. Choose a smaller image.","error");
+    setStatus("Photo must be under 8 MB.","error");
     e.target.value="";
     return;
   }
@@ -146,17 +144,17 @@ $("dressPhoto")?.addEventListener("change",e=>{
   state.photo=file;
   state.detected=null;
 
-  if(state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+  if(state.photoUrl)URL.revokeObjectURL(state.photoUrl);
   state.photoUrl=URL.createObjectURL(file);
 
-  if($("photoPreview")) $("photoPreview").src=state.photoUrl;
-  if($("fileName")) $("fileName").textContent=file.name;
+  if($("photoPreview"))$("photoPreview").src=state.photoUrl;
+  if($("fileName"))$("fileName").textContent=file.name;
 
   $("previewWrap")?.classList.remove("hidden");
-
-  if($("detectBtn")) $("detectBtn").disabled=false;
-
   $("detectedCard")?.classList.add("hidden");
+
+  if($("detectBtn"))$("detectBtn").disabled=false;
+
   setStatus("Photo ready. Tap Detect clothing colour.");
 });
 
@@ -166,31 +164,31 @@ $("removePhoto")?.addEventListener("click",()=>{
   state.photo=null;
   state.detected=null;
 
-  if(state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+  if(state.photoUrl)URL.revokeObjectURL(state.photoUrl);
   state.photoUrl=null;
 
-  if($("dressPhoto")) $("dressPhoto").value="";
+  if($("dressPhoto"))$("dressPhoto").value="";
   $("previewWrap")?.classList.add("hidden");
-  $("detectBtn")?.setAttribute("disabled","");
   $("detectedCard")?.classList.add("hidden");
+
+  if($("detectBtn"))$("detectBtn").disabled=true;
 
   setStatus("Photo removed.");
 });
 
-// DETECT CLOTHING COLOUR
+// CLOTHING COLOUR DETECTION
 
 $("detectBtn")?.addEventListener("click",async()=>{
-  if(!state.photo) {
-    setStatus("Please upload a photo first.","error");
+  if(!state.photo){
+    setStatus("Upload a photo first.","error");
     return;
   }
 
   const button=$("detectBtn");
   button.disabled=true;
-  button.textContent="Analysing photo…";
-  setStatus("Analysing the clothing area. Please wait.");
+  button.textContent="Analysing photo...";
 
-  try {
+  try{
     const form=new FormData();
     form.append("file",state.photo);
 
@@ -202,24 +200,24 @@ $("detectBtn")?.addEventListener("click",async()=>{
     const data=await response.json();
 
     if(!response.ok){
-      throw new Error(data.detail||data.error||"Could not analyse this photo.");
+      throw new Error(data.detail||data.error||"Analysis failed.");
     }
 
     if(!data.hex||!/^#[0-9a-f]{6}$/i.test(data.hex)){
-      throw new Error("The server returned an invalid colour.");
+      throw new Error("Invalid colour returned by server.");
     }
 
     state.detected=data;
 
-    if($("detectedSwatch")) $("detectedSwatch").style.background=data.hex;
-    if($("detectedName")) $("detectedName").textContent=data.color_name||"Detected colour";
-    if($("detectedHex")) $("detectedHex").textContent=data.hex.toUpperCase();
+    if($("detectedSwatch"))$("detectedSwatch").style.background=data.hex;
+    if($("detectedName"))$("detectedName").textContent=data.color_name||"Detected colour";
+    if($("detectedHex"))$("detectedHex").textContent=data.hex.toUpperCase();
 
     if($("confidenceText")){
       $("confidenceText").textContent=
         data.confidence_label==="high"?"Clear estimate":
         data.confidence_label==="medium"?"Moderate estimate":
-        "Low confidence — please confirm manually";
+        "Low confidence — confirm manually";
     }
 
     $("detectedCard")?.classList.remove("hidden");
@@ -231,21 +229,21 @@ $("detectBtn")?.addEventListener("click",async()=>{
       renderPalette();
     }
 
-    setStatus(data.warning||"Colour estimate ready. Compare it with your garment.");
+    setStatus(data.warning||"Colour estimate ready.");
 
-  }catch(err){
-    console.error("Colour detection error:",err);
-    setStatus((err.message||"Could not analyse photo.")+" You can still choose manually.","error");
+  }catch(error){
+    console.error("Detection error:",error);
+    setStatus(error.message+" You can still choose manually.","error");
   }finally{
     button.disabled=false;
     button.textContent="Detect clothing colour ✦";
   }
 });
 
-// NEAREST COLOUR
+// NEAREST PALETTE COLOUR
 
 function nearestPalette(hex){
-  if(!hex||!/^#[0-9a-f]{6}$/i.test(hex)) return null;
+  if(!hex||!/^#[0-9a-f]{6}$/i.test(hex))return null;
 
   const rgb=hex.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16));
   let best=null;
@@ -254,7 +252,11 @@ function nearestPalette(hex){
   palette.forEach(p=>{
     const c=p.hex.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16));
     const d=rgb.reduce((s,v,i)=>s+(v-c[i])**2,0);
-    if(d<dist){dist=d;best=p;}
+
+    if(d<dist){
+      dist=d;
+      best=p;
+    }
   });
 
   return best;
@@ -264,7 +266,7 @@ function nearestPalette(hex){
 
 function renderPalette(){
   const el=$("colourPalette");
-  if(!el) return;
+  if(!el)return;
 
   el.innerHTML="";
 
@@ -319,14 +321,13 @@ function renderPalette(){
         state.selected.name+" shirt · "+state.selectedPant.name+" pants";
     }
   }else{
-    addGrid(el,state.mode==="pants"?"shirt":"shirt");
-
+    addGrid(el,"shirt");
     if($("selectedColourName")){
       $("selectedColourName").textContent=state.selected.name;
     }
   }
 
-  if($("selectedDot")) $("selectedDot").style.background=state.selected.hex;
+  if($("selectedDot"))$("selectedDot").style.background=state.selected.hex;
 }
 
 renderPalette();
@@ -375,12 +376,13 @@ function color(name){
   return palette.find(p=>p.name===name)||{name,hex:"#D6BD91"};
 }
 
-// OUTFIT PAIRINGS
+// OUTFIT RECOMMENDATIONS
 
 function getOutfitOptions(base,skin,style){
   const pairs=pairings[base.name]||pairings.Navy;
-  let options=[...pairs.slice(0,3)];
   const preferred=skinHints[skin]||[];
+
+  let options=pairs.slice(0,3);
 
   if(style==="minimal"){
     options=[pairs.includes("Black")?"Black":"Navy","Grey","Beige"];
@@ -416,10 +418,10 @@ function getCurrentOutfit(){
   return {shirt,pants};
 }
 
-// GENERATE RECOMMENDATIONS
+// RECOMMENDATION BUTTON
 
 $("recommendBtn")?.addEventListener("click",()=>{
-  try {
+  try{
     const occasion=$("occasion")?.value||"Casual";
     const style=$("style")?.value||"classic";
     const base=state.selected;
@@ -428,18 +430,14 @@ $("recommendBtn")?.addEventListener("click",()=>{
     if(state.mode==="shirt"){
       getOutfitOptions(base,state.skin,style).forEach((pant,i)=>{
         outfits.push({
-          title:["Easy everyday match","Smart contrast","A little more colour"][i],
-          desc:"Keep your selected shirt and pair it with this pant shade.",
           shirt:base,
           pants:color(pant),
           reason:`A ${pant.toLowerCase()} pant gives your ${base.name.toLowerCase()} shirt a balanced combination.`
         });
       });
     }else if(state.mode==="pants"){
-      getOutfitOptions(base,state.skin,style).forEach((shirt,i)=>{
+      getOutfitOptions(base,state.skin,style).forEach(shirt=>{
         outfits.push({
-          title:["Clean and classic","Fresh contrast","Standout pairing"][i],
-          desc:"Keep your selected pants and pair them with this shirt shade.",
           shirt:color(shirt),
           pants:base,
           reason:`A ${shirt.toLowerCase()} shirt works well with ${base.name.toLowerCase()} pants.`
@@ -449,30 +447,24 @@ $("recommendBtn")?.addEventListener("click",()=>{
       const chosenPant=state.selectedPant;
 
       outfits.push({
-        title:"Your selected combination",
-        desc:"Your chosen shirt and pant colours.",
         shirt:base,
         pants:chosenPant,
-        reason:`Your ${base.name.toLowerCase()} shirt and ${chosenPant.name.toLowerCase()} pants are your selected combination.`
+        reason:"Your selected shirt and pant combination."
       });
 
       getOutfitOptions(base,state.skin,style)
         .filter(n=>n!==chosenPant.name)
         .slice(0,2)
-        .forEach((pant,i)=>{
+        .forEach(pant=>{
           outfits.push({
-            title:["Alternative match","Another colour idea"][i],
-            desc:"Keep your shirt and try this alternative pant shade.",
             shirt:base,
             pants:color(pant),
-            reason:`Try ${pant.toLowerCase()} pants for a different colour balance.`
+            reason:`Try ${pant.toLowerCase()} pants for another colour combination.`
           });
         });
     }
 
-    if(!$("resultsGrid")){
-      throw new Error("Results area is missing in index.html.");
-    }
+    if(!$("resultsGrid"))throw new Error("Results area missing in HTML.");
 
     if($("resultSummary")){
       $("resultSummary").textContent=
@@ -481,38 +473,28 @@ $("recommendBtn")?.addEventListener("click",()=>{
 
     $("resultsGrid").innerHTML=outfits.map((outfit,index)=>`
       <div class="result-card">
-        <div class="result-card-header">
-          <h3>Option ${index+1}</h3>
-        </div>
-
+        <div class="result-card-header"><h3>Option ${index+1}</h3></div>
         <div class="outfit-colors">
           <div class="outfit-color">
             <span class="color-swatch" style="background:${outfit.shirt.hex}"></span>
             <span>Shirt: ${outfit.shirt.name}</span>
           </div>
-
           <div class="outfit-color">
             <span class="color-swatch" style="background:${outfit.pants.hex}"></span>
             <span>Pants: ${outfit.pants.name}</span>
           </div>
         </div>
-
         <p class="outfit-reason">${outfit.reason}</p>
-
         <div class="option-ai-preview">
           <div class="ai-image-container">
-            <img class="option-ai-image hidden"
-              alt="AI preview of ${outfit.shirt.name} shirt and ${outfit.pants.name} pants">
+            <img class="option-ai-image hidden" alt="AI outfit preview">
             <div class="option-ai-placeholder">
-              <span>✨</span>
-              Your AI outfit preview will appear here.
+              <span>✨</span>Your AI outfit preview will appear here.
             </div>
           </div>
-
           <button class="btn btn-secondary option-generate-btn" type="button">
             Generate AI Preview ✦
           </button>
-
           <div class="option-ai-status"></div>
         </div>
       </div>
@@ -527,23 +509,33 @@ $("recommendBtn")?.addEventListener("click",()=>{
 
   }catch(error){
     console.error("Recommendation error:",error);
-    setStatus(error.message||"Could not create recommendations.","error");
+    setStatus(error.message,"error");
   }
 });
 
-// INDEPENDENT AI PREVIEW
+// INDEPENDENT RECOMMENDATION AI PREVIEW
 
 async function generateOptionPreview(outfit,card){
-  const button=card.querySelector(".option-generate-btn");
-  const image=card.querySelector(".option-ai-image");
-  const placeholder=card.querySelector(".option-ai-placeholder");
-  const status=card.querySelector(".option-ai-status");
+  await generateImage({
+    mode:"outfit",
+    outfit,
+    button:card.querySelector(".option-generate-btn"),
+    image:card.querySelector(".option-ai-image"),
+    placeholder:card.querySelector(".option-ai-placeholder"),
+    status:card.querySelector(".option-ai-status")
+  });
+}
 
-  if(!button||button.disabled) return;
+// SHARED IMAGE GENERATION FUNCTION
+
+async function generateImage(config){
+  const {mode,outfit,button,image,placeholder,status}=config;
+
+  if(!button||!image||!status||button.disabled)return;
 
   button.disabled=true;
   button.textContent="Generating...";
-  status.textContent="Creating your outfit preview. Please wait.";
+  status.textContent="Creating your AI preview. Please wait.";
 
   try{
     const response=await fetch(`${API_BASE}/api/generate-image`,{
@@ -554,138 +546,77 @@ async function generateOptionPreview(outfit,card){
         pant_color:outfit.pants.name,
         occasion:$("occasion")?.value||"Casual",
         style:$("style")?.value||"classic",
-        mode:"outfit"
+        mode:mode
       })
     });
 
     const data=await response.json();
 
     if(!response.ok){
-      throw new Error(data.detail||data.error||"Image generation failed.");
+      throw new Error(data.detail||data.error||"AI image generation failed.");
     }
 
     const imageUrl=data.image_data_url||data.image_url||data.image;
 
     if(!imageUrl){
-      throw new Error("The server did not return an image.");
+      throw new Error("The AI server returned no image.");
     }
 
-    image.src=imageUrl;
-    image.classList.remove("hidden");
-    placeholder.classList.add("hidden");
+    // Wait until the browser confirms the image loads.
+    image.onload=()=>{
+      image.classList.remove("hidden");
+      placeholder?.classList.add("hidden");
+      status.textContent="Your AI preview is ready!";
+    };
 
-    status.textContent="Your AI outfit preview is ready!";
-    button.textContent="Regenerate Preview ✦";
+    image.onerror=()=>{
+      image.classList.add("hidden");
+      status.textContent="Could not display the generated image.";
+    };
+
+    image.src=imageUrl;
+
+    button.textContent=mode==="model"
+      ?"Regenerate AI Model ✨"
+      :"Regenerate Preview ✨";
 
   }catch(error){
-    console.error("AI preview error:",error);
-    status.textContent=error.message||"Could not generate the preview.";
-    button.textContent="Try Again ✦";
+    console.error("CHOSEEY AI error:",error);
+    status.textContent=error.message||"AI generation failed.";
+    button.textContent="Try Again ✨";
 
   }finally{
     button.disabled=false;
   }
 }
 
+// MAIN AI MODEL PREVIEW
+
+$("generateModelBtn")?.addEventListener("click",()=>{
+  generateImage({
+    mode:"model",
+    outfit:getCurrentOutfit(),
+    button:$("generateModelBtn"),
+    image:$("aiModelImage"),
+    placeholder:$("aiModelPlaceholder"),
+    status:$("aiModelStatus")
+  });
+});
+
+// MAIN AI OUTFIT PREVIEW
+
+$("generateOutfitBtn")?.addEventListener("click",()=>{
+  generateImage({
+    mode:"outfit",
+    outfit:getCurrentOutfit(),
+    button:$("generateOutfitBtn"),
+    image:$("aiOutfitImage"),
+    placeholder:$("aiOutfitPlaceholder"),
+    status:$("aiOutfitStatus")
+  });
+});
+
 // SERVICE WORKER
-
-
-// ------------------------------------
-// MAIN AI MODEL AND OUTFIT PREVIEWS
-// ------------------------------------
-
-async function generateMainPreview(mode) {
-  const isModel = mode === "model";
-
-  const button = $(isModel ? "generateModelBtn" : "generateOutfitBtn");
-  const image = $(isModel ? "aiModelImage" : "aiOutfitImage");
-  const placeholder = $(isModel ? "aiModelPlaceholder" : "aiOutfitPlaceholder");
-  const status = $(isModel ? "aiModelStatus" : "aiOutfitStatus");
-
-  if (!button || !image || !status) {
-    console.error("CHOSEEY AI preview elements are missing.");
-    return;
-  }
-
-  if (button.disabled) return;
-
-  const outfit = getCurrentOutfit();
-
-  button.disabled = true;
-  button.textContent = "Generating...";
-  status.textContent = "Creating your AI preview. Please wait.";
-
-  try {
-    const response = await fetch(`${API_BASE}/api/generate-image`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        shirt_color: outfit.shirt.name,
-        pant_color: outfit.pants.name,
-        occasion: $("occasion").value,
-        style: $("style").value,
-        mode: mode
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.detail || data.error || "AI image generation failed."
-      );
-    }
-
-    const imageUrl =
-      data.image_data_url ||
-      data.image_url ||
-      data.image;
-
-    if (!imageUrl) {
-      throw new Error("No image received from the AI server.");
-    }
-
-    image.onload = () => {
-      image.classList.remove("hidden");
-      placeholder?.classList.add("hidden");
-      status.textContent = "Your AI preview is ready!";
-    };
-
-    image.onerror = () => {
-      image.classList.add("hidden");
-      status.textContent = "The generated image could not be displayed.";
-    };
-
-    image.src = imageUrl;
-
-    button.textContent = isModel
-      ? "Regenerate AI Model ✨"
-      : "Regenerate Outfit ✨";
-
-  } catch (error) {
-    console.error("CHOSEEY AI error:", error);
-    status.textContent = error.message || "Something went wrong.";
-
-    button.textContent = isModel
-      ? "Try Again ✨"
-      : "Try Again ✨";
-
-  } finally {
-    button.disabled = false;
-  }
-}
-
-// CONNECT THE TWO HTML BUTTONS
-
-$("generateModelBtn")?.addEventListener("click", () => {
-  generateMainPreview("model");
-});
-
-$("generateOutfitBtn")?.addEventListener("click", () => {
-  generateMainPreview("outfit");
-});
 
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
@@ -697,7 +628,7 @@ if("serviceWorker" in navigator){
 
 console.log("CHOSEEY initialized successfully.");
 
-} // End initChoosey
+} // END INIT CHOOSEY
 
 // SAFE INITIALIZATION
 
