@@ -460,3 +460,112 @@ $("recommendBtn").addEventListener("click",()=>{
 
  $("resultSummary").textContent=
  `Based on your selected colours, ${state.skin.toLowerCase()} skin-tone preference and ${occasion.toLowerCase()}.`;
+  $("resultsGrid").innerHTML = outfits.map((outfit, index) => `
+    <div class="result-card">
+      <div class="result-card-header">
+        <h3>Option ${index + 1}</h3>
+      </div>
+
+      <div class="outfit-colors">
+        <div class="outfit-color">
+          <span class="color-swatch" style="background:${outfit.shirt}"></span>
+          <span>Shirt: ${outfit.shirt}</span>
+        </div>
+
+        <div class="outfit-color">
+          <span class="color-swatch" style="background:${outfit.pants}"></span>
+          <span>Pants: ${outfit.pants}</span>
+        </div>
+      </div>
+
+      <div class="option-ai-preview">
+        <div class="ai-image-container">
+          <img class="option-ai-image hidden" alt="AI outfit preview">
+
+          <div class="option-ai-placeholder">
+            <span>✨</span>
+            Your AI outfit preview will appear here.
+          </div>
+        </div>
+
+        <button class="btn btn-secondary option-generate-btn" type="button">
+          Generate AI Preview ✦
+        </button>
+
+        <div class="option-ai-status"></div>
+      </div>
+    </div>
+  `).join("");
+
+  document.querySelectorAll(".result-card").forEach((card, index) => {
+    const button = card.querySelector(".option-generate-btn");
+
+    button.addEventListener("click", () => {
+      generateOptionPreview(outfits[index], card);
+    });
+  });
+
+  showScreen("results");
+});
+
+
+// Generate a separate AI preview for each recommendation card
+async function generateOptionPreview(outfit, card) {
+  const button = card.querySelector(".option-generate-btn");
+  const image = card.querySelector(".option-ai-image");
+  const placeholder = card.querySelector(".option-ai-placeholder");
+  const status = card.querySelector(".option-ai-status");
+
+  button.disabled = true;
+  button.textContent = "Generating...";
+  status.textContent = "Creating your outfit preview. Please wait.";
+
+  try {
+    const response = await fetch(`${API_BASE}/api/generate-image`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        shirt_color: outfit.shirt,
+        pant_color: outfit.pants,
+        occasion: $("occasion").value,
+        style: $("style").value,
+        mode: "outfit"
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Image generation failed.");
+    }
+
+    const imageUrl =
+      data.image_data_url ||
+      data.image_url ||
+      data.image;
+
+    if (!imageUrl) {
+      throw new Error("The server did not return an image.");
+    }
+
+    image.src = imageUrl;
+    image.classList.remove("hidden");
+    placeholder.classList.add("hidden");
+
+    status.textContent = "Your AI outfit preview is ready!";
+    button.textContent = "Regenerate Preview ✦";
+
+  } catch (error) {
+    console.error("AI preview error:", error);
+
+    status.textContent =
+      error.message || "Could not generate the preview. Please try again.";
+
+    button.textContent = "Try Again ✦";
+
+  } finally {
+    button.disabled = false;
+  }
+}
