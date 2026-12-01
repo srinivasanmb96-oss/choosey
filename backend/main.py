@@ -205,7 +205,7 @@ def root():
         "service": "choseey colour + AI fashion API",
         "status": "ok",
         "docs": "/docs",
-        "ai_enabled": bool(os.getenv("OPENAI_API_KEY")),
+        "ai_enabled": bool(os.getenv("GEMINI_API_KEY"),
     }
 
 
