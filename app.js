@@ -589,6 +589,104 @@ async function generateOptionPreview(outfit,card){
 
 // SERVICE WORKER
 
+
+// ------------------------------------
+// MAIN AI MODEL AND OUTFIT PREVIEWS
+// ------------------------------------
+
+async function generateMainPreview(mode) {
+  const isModel = mode === "model";
+
+  const button = $(isModel ? "generateModelBtn" : "generateOutfitBtn");
+  const image = $(isModel ? "aiModelImage" : "aiOutfitImage");
+  const placeholder = $(isModel ? "aiModelPlaceholder" : "aiOutfitPlaceholder");
+  const status = $(isModel ? "aiModelStatus" : "aiOutfitStatus");
+
+  if (!button || !image || !status) {
+    console.error("CHOSEEY AI preview elements are missing.");
+    return;
+  }
+
+  if (button.disabled) return;
+
+  const outfit = getCurrentOutfit();
+
+  button.disabled = true;
+  button.textContent = "Generating...";
+  status.textContent = "Creating your AI preview. Please wait.";
+
+  try {
+    const response = await fetch(`${API_BASE}/api/generate-image`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        shirt_color: outfit.shirt.name,
+        pant_color: outfit.pants.name,
+        occasion: $("occasion").value,
+        style: $("style").value,
+        mode: mode
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail || data.error || "AI image generation failed."
+      );
+    }
+
+    const imageUrl =
+      data.image_data_url ||
+      data.image_url ||
+      data.image;
+
+    if (!imageUrl) {
+      throw new Error("No image received from the AI server.");
+    }
+
+    image.onload = () => {
+      image.classList.remove("hidden");
+      placeholder?.classList.add("hidden");
+      status.textContent = "Your AI preview is ready!";
+    };
+
+    image.onerror = () => {
+      image.classList.add("hidden");
+      status.textContent = "The generated image could not be displayed.";
+    };
+
+    image.src = imageUrl;
+
+    button.textContent = isModel
+      ? "Regenerate AI Model ✨"
+      : "Regenerate Outfit ✨";
+
+  } catch (error) {
+    console.error("CHOSEEY AI error:", error);
+    status.textContent = error.message || "Something went wrong.";
+
+    button.textContent = isModel
+      ? "Try Again ✨"
+      : "Try Again ✨";
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// CONNECT THE TWO HTML BUTTONS
+
+$("generateModelBtn")?.addEventListener("click", () => {
+  generateMainPreview("model");
+});
+
+$("generateOutfitBtn")?.addEventListener("click", () => {
+  generateMainPreview("outfit");
+});
+
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
     navigator.serviceWorker.register("./service-worker.js")
