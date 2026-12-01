@@ -213,7 +213,7 @@ def root():
 def health():
     return {
         "status": "healthy",
-        "ai_enabled": bool(os.getenv("OPENAI_API_KEY")),
+        "ai_enabled": bool(os.getenv("GEMINI_API_KEY")),
     }
 
 
@@ -313,7 +313,7 @@ async def analyze(file: UploadFile = File(...)):
 
 @app.post("/api/generate-image")
 async def generate_image(request: OutfitRequest):
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise HTTPException(
             status_code=503,
