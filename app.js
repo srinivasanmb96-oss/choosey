@@ -1,6 +1,7 @@
 // CHOSEEY — main frontend script with AI image preview
 // Keep your backend URL here. Never put your OpenAI API key in this file.
-const API_BASE = "https://choosey-end.onrender.com";
+const API_BASE = 
+"https://choosey-end.onrender.com";
 const palette = [
  {name:"Black",hex:"#17191F"},{name:"White",hex:"#F1F0E9"},{name:"Navy",hex:"#243B64"},{name:"Sky blue",hex:"#75C9E8"},{name:"Olive",hex:"#687343"},
  {name:"Beige",hex:"#D6BD91"},{name:"Grey",hex:"#858B98"},{name:"Maroon",hex:"#80364B"},{name:"Brown",hex:"#80563E"},{name:"Pastel pink",hex:"#E9A9B9"},
