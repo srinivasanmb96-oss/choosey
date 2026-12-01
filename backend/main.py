@@ -1,8 +1,10 @@
-
 import io
 import logging
 import os
 import base64
+import json
+import urllib.request
+import urllib.error
 from typing import Literal
 
 import cv2
@@ -10,14 +12,12 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("choseey")
 
-app = FastAPI(title="choseey Colour + AI Fashion API", version="3.0.0")
+app = FastAPI(title="choseey Colour + AI Fashion API", version="4.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -42,7 +42,7 @@ PALETTE = [
 def hex_rgb(value):
     value = value.lstrip("#")
     return np.array(
-        [int(value[i:i+2], 16) for i in (0, 2, 4)],
+        [int(value[i:i + 2], 16) for i in (0, 2, 4)],
         dtype=np.float32
     )
 
@@ -116,7 +116,7 @@ def dominant_color(pixels):
 
     if len(sample) > 12000:
         indices = np.linspace(
-            0, len(sample)-1, 12000
+            0, len(sample) - 1, 12000
         ).astype(int)
         sample = sample[indices]
 
@@ -198,7 +198,10 @@ def root():
         "service": "choseey Colour + AI Fashion API",
         "status": "ok",
         "docs": "/docs",
-        "ai_enabled": bool(os.getenv("GEMINI_API_KEY")),
+        "ai_enabled": bool(
+            os.getenv("CLOUDFLARE_API_TOKEN")
+            and os.getenv("CLOUDFLARE_ACCOUNT_ID")
+        ),
     }
 
 
@@ -206,7 +209,10 @@ def root():
 def health():
     return {
         "status": "healthy",
-        "ai_enabled": bool(os.getenv("GEMINI_API_KEY")),
+        "ai_enabled": bool(
+            os.getenv("CLOUDFLARE_API_TOKEN")
+            and os.getenv("CLOUDFLARE_ACCOUNT_ID")
+        ),
     }
 
 
@@ -310,43 +316,76 @@ async def analyze(file: UploadFile = File(...)):
 
 @app.post("/api/generate-image")
 async def generate_image(request: OutfitRequest):
-    api_key = os.getenv("GEMINI_API_KEY")
 
-    if not api_key:
+    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+    api_token = os.getenv("CLOUDFLARE_API_TOKEN")
+
+    if not account_id or not api_token:
         raise HTTPException(
             status_code=503,
-            detail="GEMINI_API_KEY is missing in Render environment variables."
+            detail="Cloudflare Account ID or API Token is missing."
         )
 
     image_model = os.getenv(
-        "GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image"
+        "CLOUDFLARE_IMAGE_MODEL",
+        "@cf/black-forest-labs/flux-1-schnell"
     )
 
-    try:
-        client = genai.Client(api_key=api_key)
+    url = (
+        f"https://api.cloudflare.com/client/v4/accounts/"
+        f"{account_id}/ai/run/{image_model}"
+    )
 
-        response = client.models.generate_content(
-            model=image_model,
-            contents=make_prompt(request),
-            config=types.GenerateContentConfig(
-                response_modalities=["TEXT", "IMAGE"]
-            ),
+    payload = {
+        "prompt": make_prompt(request),
+        "steps": 4
+    }
+
+    headers = {
+        "Authorization": f"Bearer {api_token}",
+        "Content-Type": "application/json"
+    }
+
+    try:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST"
         )
 
-        image_bytes = None
+        with urllib.request.urlopen(req, timeout=180) as response:
+            response_bytes = response.read()
+            content_type = response.headers.get("Content-Type", "")
 
-        if response.candidates:
-            for part in response.candidates[0].content.parts:
-                if part.inline_data and part.inline_data.data:
-                    image_bytes = part.inline_data.data
-                    break
+        # Handle either a raw image response or JSON image response.
+        if "application/json" in content_type:
+            result = json.loads(response_bytes.decode("utf-8"))
 
-        if not image_bytes:
-            raise RuntimeError(
-                "Gemini did not return image data."
-            )
+            if result.get("success") is False:
+                raise RuntimeError(
+                    str(result.get("errors", "Cloudflare API error"))
+                )
 
-        image_b64 = base64.b64encode(image_bytes).decode("utf-8")
+            image_data = result.get("result", {}).get("image")
+
+            if not image_data:
+                raise RuntimeError(
+                    "Cloudflare returned no image data."
+                )
+
+            if isinstance(image_data, str):
+                image_b64 = image_data
+            else:
+                image_b64 = base64.b64encode(
+                    image_data
+                ).decode("utf-8")
+
+        else:
+            # Cloudflare may return the image bytes directly.
+            image_b64 = base64.b64encode(
+                response_bytes
+            ).decode("utf-8")
 
         return {
             "image_data_url": "data:image/png;base64," + image_b64,
@@ -355,12 +394,29 @@ async def generate_image(request: OutfitRequest):
             "pant_color": request.pant_color,
         }
 
-    except Exception as exc:
-        logger.exception("Gemini image generation failed.")
+    except urllib.error.HTTPError as exc:
+        error_body = exc.read().decode("utf-8", errors="replace")
+        logger.error(
+            "Cloudflare HTTP error %s: %s",
+            exc.code,
+            error_body
+        )
+
         raise HTTPException(
             status_code=502,
             detail=(
-                "Gemini image generation failed. Check Render logs, "
-                "your Gemini API key, model access and API quota."
+                "Cloudflare rejected the request. Check API token "
+                "permissions, account ID and AI quota."
+            )
+        ) from exc
+
+    except Exception as exc:
+        logger.exception("Cloudflare image generation failed.")
+
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "Cloudflare image generation failed. "
+                "Check your Render logs and Cloudflare quota."
             )
         ) from exc
