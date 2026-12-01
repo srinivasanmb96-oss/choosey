@@ -1,4 +1,5 @@
-// CHOSEEY — main frontend script with AI image preview
+
+ // CHOSEEY — main frontend script with AI image preview
 // Keep your backend URL here. Never put your OpenAI API key in this file.
 const API_BASE = 
 "https://choosey-end.onrender.com";
@@ -226,3 +227,12 @@ async function generateAIImage(mode){
 }
 $("generateModelBtn").addEventListener("click",()=>generateAIImage("model"));
 $("generateOutfitBtn").addEventListener("click",()=>generateAIImage("outfit"));
+
+// CHOSEEY — register service worker for app installation
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Choseey app ready!"))
+      .catch((error) => console.error("Service worker error:", error));
+  });
+}
